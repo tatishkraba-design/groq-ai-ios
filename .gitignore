@@ -6,3 +6,4 @@ Payload/
 *.xcarchive
 xcuserdata/
 *.xcuserstate
+build-output/
