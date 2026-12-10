@@ -11,8 +11,9 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
-    timeout-minutes: 30
+    # Intel-раннер: у arm64 (macos-15) бывают долгие очереди из-за нехватки мощностей.
+    runs-on: macos-15-intel
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
