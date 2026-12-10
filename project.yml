@@ -1,0 +1,39 @@
+# Резервный способ: генерация проекта через XcodeGen (нужен для Xcode 15 и старше,
+# т.к. основной GroqAI.xcodeproj использует синхронизируемые папки Xcode 16+).
+#   brew install xcodegen && xcodegen generate
+# ВНИМАНИЕ: команда перезапишет GroqAI.xcodeproj.
+name: GroqAI
+options:
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: ru
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+targets:
+  GroqAI:
+    type: application
+    platform: iOS
+    sources:
+      - path: GroqAI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.groqai.client
+        PRODUCT_NAME: GroqAI
+        MARKETING_VERSION: 1.0.0
+        CURRENT_PROJECT_VERSION: 1
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        INFOPLIST_KEY_CFBundleDisplayName: GROQ AI
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Микрофон используется только для голосового ввода сообщений. / The microphone is used only for voice input."
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "Распознавание речи iOS превращает голос в текст сообщения. / iOS speech recognition turns your voice into message text."
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"

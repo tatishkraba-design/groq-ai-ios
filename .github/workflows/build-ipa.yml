@@ -1,0 +1,60 @@
+# Сборка GROQ AI на бесплатном macOS-раннере GitHub Actions.
+# Результат — неподписанный GroqAI-unsigned.ipa (артефакт сборки).
+# Перед установкой на iPhone его нужно подписать своим Apple ID (Sideloadly / AltStore) — см. README.
+name: Build IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode version
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Build (Release, iphoneos, без подписи)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project GroqAI.xcodeproj \
+            -scheme GroqAI \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build | tee build.log
+
+      - name: Package IPA
+        run: |
+          rm -rf Payload
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/GroqAI.app Payload/
+          zip -qry GroqAI-unsigned.ipa Payload
+          ls -lh GroqAI-unsigned.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: GroqAI-unsigned-ipa
+          path: GroqAI-unsigned.ipa
+          retention-days: 30
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          retention-days: 7
