@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Entitlements для фейк-подписи (ldid) под TrollStore.
+  Без application-identifier / keychain-access-groups Keychain возвращает
+  errSecMissingEntitlement (-34018), и API-ключ нельзя сохранить.
+-->
+<plist version="1.0">
+<dict>
+	<key>application-identifier</key>
+	<string>GROQAI0000.app.groqai.client</string>
+	<key>com.apple.developer.team-identifier</key>
+	<string>GROQAI0000</string>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>GROQAI0000.app.groqai.client</string>
+	</array>
+	<key>get-task-allow</key>
+	<false/>
+</dict>
+</plist>

@@ -1,0 +1,50 @@
+# Фейк-подпись готового IPA (ldid + entitlements) для установки через TrollStore.
+# Берёт артефакт GroqAI-unsigned-ipa из указанного запуска "Build IPA".
+# Работает на Linux-раннере: Mac для этого шага не нужен.
+name: TrollStore TIPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "ID запуска Build IPA с артефактом GroqAI-unsigned-ipa"
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  tipa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: GroqAI-unsigned-ipa
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: in
+
+      - name: Install ldid
+        run: |
+          curl -fsSL -o ldid https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus7/ldid_linux_x86_64
+          chmod +x ldid
+          ./ldid 2>&1 | head -n 3 || true
+
+      - name: Fakesign
+        run: |
+          set -e
+          mkdir work && cd work
+          unzip -q ../in/GroqAI-unsigned.ipa
+          ../ldid -S../scripts/trollstore.entitlements Payload/GroqAI.app/GroqAI
+          ../ldid -e Payload/GroqAI.app/GroqAI
+          zip -qry ../GroqAI-trollstore.tipa Payload
+          ls -lh ../GroqAI-trollstore.tipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GroqAI-trollstore-tipa
+          path: GroqAI-trollstore.tipa
+          retention-days: 30
