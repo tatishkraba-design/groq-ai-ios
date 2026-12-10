@@ -1,0 +1,44 @@
+# Сборка GROQ AI на Codemagic (macOS). Результат — неподписанный GroqAI-unsigned.ipa.
+# Подписать его своим Apple ID перед установкой (Sideloadly / AltStore) — см. README.
+workflows:
+  ios-unsigned:
+    name: GROQ AI unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+      cancel_previous_builds: true
+    scripts:
+      - name: Xcode version
+        script: |
+          xcodebuild -version
+      - name: Build (Release, iphoneos, без подписи)
+        script: |
+          set -o pipefail
+          xcodebuild \
+            -project GroqAI.xcodeproj \
+            -scheme GroqAI \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build.log | grep -E "error:|warning: unre|BUILD (SUCCEEDED|FAILED)" || true
+          test -d build/Build/Products/Release-iphoneos/GroqAI.app
+      - name: Package IPA
+        script: |
+          rm -rf Payload && mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/GroqAI.app Payload/
+          zip -qry GroqAI-unsigned.ipa Payload
+          ls -lh GroqAI-unsigned.ipa
+    artifacts:
+      - GroqAI-unsigned.ipa
+      - build.log
